@@ -12,7 +12,7 @@ pseudolenguaje en español, se ejecutan paso a paso y se ven como diagramas de f
 
 ## Descargar
 
-### [⬇️ Descargar PSeInt para Mac (.dmg)](https://github.com/gerameraki/pseint-apple-silicon/releases/latest/download/PSeInt-20220506-mac-arm64.1.dmg)
+### [⬇️ Descargar PSeInt para Mac (.dmg)](https://github.com/gerameraki/pseint-apple-silicon/releases/latest/download/PSeInt-20220506-mac-arm64.2.dmg)
 
 Todas las versiones publicadas están en la página de
 [descargas](https://github.com/gerameraki/pseint-apple-silicon/releases).

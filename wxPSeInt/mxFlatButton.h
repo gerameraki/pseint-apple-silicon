@@ -18,7 +18,7 @@ class mxFlatButton : public wxControl {
 	wxString m_text;         ///< etiqueta a dibujar ("&&" -> "&", "&x" -> "x")
 	wxBitmap m_bmp;
 	bool m_plain;            ///< sin relleno en reposo (titulos de categoria)
-	bool m_hover = false, m_pressed = false;
+	bool m_hover = false, m_pressed = false, m_toggled = false;
 	double m_flash = 0;      ///< 1 al soltar, decae a 0 (animacion de salida)
 	wxTimer m_timer;
 
@@ -46,7 +46,8 @@ class mxFlatButton : public wxControl {
 		const wxColour c_hover_fill(229,240,255), c_hover_border(110,155,225);
 		const wxColour c_press_fill(160,196,246), c_press_border(45,100,200);
 		wxColour fill = m_plain ? back : c_fill, border = m_plain ? back : c_border;
-		if (m_hover) { fill = c_hover_fill; border = c_hover_border; }
+		if (m_toggled) { fill = wxColour(205,222,248); border = c_hover_border; } // boton "activado"
+		if (m_hover) { fill = m_toggled ? wxColour(190,212,246) : c_hover_fill; border = c_hover_border; }
 		if (m_pressed) { fill = c_press_fill; border = c_press_border; }
 		else if (m_flash>0) { fill = Mix(fill,c_press_fill,m_flash); border = Mix(border,c_press_border,m_flash); }
 		if (!IsEnabled()) { fill = back; border = c_border; }
@@ -59,7 +60,8 @@ class mxFlatButton : public wxControl {
 		if (x<4) x = 4;
 		int cy = sz.GetHeight()/2 + off;
 		if (m_bmp.IsOk()) {
-			dc.DrawBitmap(m_bmp,x,cy-m_bmp.GetLogicalHeight()/2,true);
+			// deshabilitado: icono atenuado, igual que el texto
+			dc.DrawBitmap(IsEnabled()?m_bmp:m_bmp.ConvertToDisabled(),x,cy-m_bmp.GetLogicalHeight()/2,true);
 			x += m_bmp.GetLogicalWidth()+8;
 		}
 		dc.SetTextForeground(IsEnabled() ? wxColour(20,20,20) : wxColour(150,150,150));
@@ -119,13 +121,18 @@ public:
 		InvalidateBestSize(); SetMinSize(GetBestSize()); Refresh();
 	}
 	wxString GetLabel() const override { return m_label; }
+	/// cambia texto e icono a la vez (ej: Comenzar -> Detener)
+	void SetContent(const wxString &label, const wxBitmap &bmp) { m_bmp = bmp; SetLabel(label); }
+	/// para botones que quedan "activados" (ej: mostrar/ocultar el indice de la ayuda)
+	void SetToggled(bool value) { if (m_toggled!=value) { m_toggled = value; Refresh(); } }
+	bool Enable(bool enable = true) override { bool r = wxControl::Enable(enable); Refresh(); return r; }
 	bool AcceptsFocus() const override { return false; } // no robarle el foco al editor
 protected:
 	wxSize DoGetBestSize() const override {
 		wxClientDC dc(const_cast<mxFlatButton*>(this));
 		wxSize cs = const_cast<mxFlatButton*>(this)->ContentSize(dc);
 		int h = cs.GetHeight()+12; if (h<26) h = 26;
-		return wxSize(cs.GetWidth()+24,h);
+		return wxSize(cs.GetWidth()+(m_text.IsEmpty()?14:24),h); // solo icono: mas compacto
 	}
 };
 

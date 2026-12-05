@@ -19,7 +19,12 @@ private:
 	wxHtmlWindow *html;
 	wxTextCtrl *search_text;
 	wxTreeCtrl *tree;
-	wxButton *m_button_tree, *m_button_atop, *m_button_index, *m_button_prev, *m_button_next, *m_button_search;
+#ifdef __APPLE__
+	typedef class mxFlatButton help_button_t; // con iconos nitidos y respuesta visual
+#else
+	typedef wxButton help_button_t;
+#endif
+	help_button_t *m_button_tree, *m_button_atop, *m_button_index, *m_button_prev, *m_button_next, *m_button_search;
 	wxSashLayoutWindow *index_sash;
 	HashStringTreeItem items;
 	void OnTree(wxTreeEvent &event);

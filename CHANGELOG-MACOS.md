@@ -3,6 +3,15 @@
 Cambios realizados por Gera Meraki sobre PSeInt 20220506 de Pablo Novara (commit `5ee1dc26`
 del repositorio oficial). El detalle técnico de cada punto está en [PLAN-MACOS.md](PLAN-MACOS.md).
 
+## 20220506-mac-arm64.2 — 2026-12-04
+
+- Pantalla de inicio (splash): muestra la versión real de esta adaptación en lugar de la
+  versión fija que traía la imagen (solo macOS).
+- Ventana de ayuda: iconos nuevos en la barra, botones con respuesta visual y estado
+  "activado" visible, texto guía en el buscador y búsqueda con Enter (solo macOS).
+- Panel "Paso a paso": botones con icono y texto, animación al presionar e iconos
+  atenuados cuando están deshabilitados (solo macOS).
+
 ## 20220506-mac-arm64.1 — 2026-12-04
 
 ### Compilación y empaquetado

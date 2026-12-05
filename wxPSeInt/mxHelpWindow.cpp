@@ -10,6 +10,10 @@
 #include "mxUtils.h"
 #include "ConfigManager.h"
 #include "string_conversions.h"
+#ifdef __APPLE__
+#	include "mxFlatButton.h"
+#	include "osx_icons.h"
+#endif
 
 #define ERROR_PAGE(page) wxString("<I>ERROR</I>: La pagina \"")<<page<<"\" no se encuentra. <br><br> La ayuda de <I>PSeInt</I> aun esta en contruccion."
 #include <wx/settings.h>
@@ -95,6 +99,28 @@ mxHelpWindow::mxHelpWindow(wxString file)
 	bottomSizer->Add(index_sash,wxSizerFlags().Proportion(0).Expand());
 	
 	wxString ipath = DIR_PLUS_FILE_2(config->images_path,"ayuda",config->big_icons?"30":"20");
+#ifdef __APPLE__
+	// en macOS: iconos del sistema (nitidos en Retina) sobre botones con respuesta visual
+	auto help_button = [&](wxWindowID id, const char *name) {
+		wxBitmap bmp;
+		wxBitmapBundle modern = MacToolbarIcon(wxString("help_")+name,config->big_icons?26:20);
+		if (modern.IsOk()) bmp = modern.GetBitmapFor(panel);
+		else bmp = wxBitmap(DIR_PLUS_FILE(ipath,name),wxBITMAP_TYPE_PNG);
+		return new mxFlatButton(panel,id,"",bmp);
+	};
+	m_button_tree = help_button(mxID_HELPW_SHOWTREE,"tree.png");
+	m_button_index = help_button(mxID_HELPW_HOME,"indice.png");
+	m_button_prev = help_button(mxID_HELPW_PREV,"anterior.png");
+	m_button_next = help_button(mxID_HELPW_NEXT,"siguiente.png");
+	m_button_atop = help_button(mxID_HELPW_ALWAYSONTOP,"atop.png");
+	mxFlatButton *button_copy = help_button(mxID_HELPW_COPY,"copiar.png");
+	m_button_tree->SetToolTip(_Z("Mostrar/Ocultar índice"));
+	m_button_index->SetToolTip(_Z("Ir al índice"));
+	m_button_prev->SetToolTip(_Z("Ir a la página anterior"));
+	m_button_next->SetToolTip(_Z("Ir a la página siguiente"));
+	m_button_atop->SetToolTip(_Z("Hacer que la ventana de ayuda permanezca siempre visible (siempre sobre las demás ventanas)"));
+	button_copy->SetToolTip(_Z("Copiar selección"));
+#else
 	m_button_tree = new wxBitmapButton(panel, mxID_HELPW_SHOWTREE, wxBitmap(DIR_PLUS_FILE(ipath,"tree.png"),wxBITMAP_TYPE_PNG));
 	m_button_index = new wxBitmapButton(panel, mxID_HELPW_HOME, wxBitmap(DIR_PLUS_FILE(ipath,"indice.png"),wxBITMAP_TYPE_PNG));
 	m_button_tree->SetToolTip("Mostrar/Ocultar Indice");
@@ -107,16 +133,27 @@ mxHelpWindow::mxHelpWindow(wxString file)
 	m_button_atop->SetToolTip("Hacer que la ventana de ayuda permanezca siempre visible (siempre sobre las demás ventanas)");
 	wxBitmapButton *button_copy = new wxBitmapButton(panel, mxID_HELPW_COPY, wxBitmap(DIR_PLUS_FILE(ipath,"copiar.png"),wxBITMAP_TYPE_PNG));
 	button_copy->SetToolTip("Copiar seleccion");
+#endif
 	topSizer->Add(m_button_tree,wxSizerFlags().Border(wxALL,2));
 	topSizer->Add(m_button_index,wxSizerFlags().Border(wxALL,2));
 	topSizer->Add(m_button_prev,wxSizerFlags().Border(wxALL,2));
 	topSizer->Add(m_button_next,wxSizerFlags().Border(wxALL,2));
 	topSizer->Add(m_button_atop,wxSizerFlags().Border(wxALL,2));
 	topSizer->Add(button_copy,wxSizerFlags().Border(wxALL,2));
+#ifdef __APPLE__
+	search_text = new wxTextCtrl(panel,wxID_ANY,"",wxDefaultPosition,wxDefaultSize,wxTE_PROCESS_ENTER);
+	search_text->SetHint(_Z("Buscar en la ayuda"));
+	search_text->Bind(wxEVT_TEXT_ENTER,[this](wxCommandEvent &e){ OnSearch(e); }); // Enter = buscar
+#else
 	search_text = new wxTextCtrl(panel,wxID_ANY);
+#endif
 	topSizer->Add(search_text,wxSizerFlags().Border(wxALL,2).Proportion(1).Expand());
 
+#ifdef __APPLE__
+	m_button_search = help_button(mxID_HELPW_SEARCH,"buscar.png");
+#else
 	m_button_search = new wxBitmapButton(panel, mxID_HELPW_SEARCH, wxBitmap(DIR_PLUS_FILE(ipath,"buscar.png"),wxBITMAP_TYPE_PNG));
+#endif
 	m_button_search->SetToolTip("Buscar...");
 	topSizer->Add(m_button_search,wxSizerFlags().Border(wxALL,2));
 	panel->SetSizer(topSizer);
@@ -127,7 +164,9 @@ mxHelpWindow::mxHelpWindow(wxString file)
 	SetSizer(sizer);
 	bottomSizer->SetItemMinSize(index_sash,200, 10);
 	bottomSizer->Layout();
+#ifndef __APPLE__
 	m_button_search->SetDefault();
+#endif
 	ShowHelp(file);
 }
 
@@ -309,11 +348,15 @@ void mxHelpWindow::OnCharHook(wxKeyEvent &evt) {
 		evt.Skip();
 }
 
+#ifdef __APPLE__
+static void ButtonSetToggled(mxFlatButton *button, bool value) { button->SetToggled(value); }
+#else
 static void ButtonSetToggled(wxButton *button, bool value) {
 	button->SetBackgroundColour(wxSystemSettings::GetColour(value?wxSYS_COLOUR_3DSHADOW:wxSYS_COLOUR_BTNFACE));
 }
+#endif
 
-static void ButtonSetEnabled(wxButton *button, bool value) {
+static void ButtonSetEnabled(wxWindow *button, bool value) {
 	button->Enable(value);
 }
 

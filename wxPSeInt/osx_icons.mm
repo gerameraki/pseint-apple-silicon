@@ -46,6 +46,20 @@ namespace {
 		{"tb_colors.png",    "paintpalette",                                     GR,GR,GR},
 		{"tb_help.png",      "questionmark.circle",                              GR,GR,GR},
 		{"tb_close.png",     "xmark.circle",                                     190,60,50},
+		// ventana de ayuda
+		{"help_tree.png",    "sidebar.left",                                     GR,GR,GR},
+		{"help_indice.png",  "house",                                            GR,GR,GR},
+		{"help_anterior.png","chevron.left",                                     GR,GR,GR},
+		{"help_siguiente.png","chevron.right",                                   GR,GR,GR},
+		{"help_atop.png",    "pin",                                              GR,GR,GR},
+		{"help_copiar.png",  "doc.on.doc",                                       GR,GR,GR},
+		{"help_buscar.png",  "magnifyingglass",                                  GR,GR,GR},
+		// panel de ejecucion paso a paso
+		{"paso_iniciar.png", "play.fill",                                        40,160,70},
+		{"paso_pausar.png",  "pause.fill",                                       GR,GR,GR},
+		{"paso_un_paso.png", "forward.frame.fill|forward.end.fill",              225,130,20},
+		{"paso_detener.png", "stop.fill",                                        190,60,50},
+		{"paso_cerrar.png",  "xmark",                                            GR,GR,GR},
 	};
 }
 

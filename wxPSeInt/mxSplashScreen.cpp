@@ -6,6 +6,10 @@
 #include "mxSplashScreen.h"
 #include "ConfigManager.h"
 #include "mxUtils.h"
+#ifdef __APPLE__
+#	include "version.h"
+#	include "fork_info.h"
+#endif
 
 BEGIN_EVENT_TABLE(mxSplashScreen, wxFrame)
 	EVT_PAINT(mxSplashScreen::OnPaint)
@@ -38,6 +42,25 @@ void mxSplashScreen::OnPaint(wxPaintEvent& WXUNUSED(evt)) {
 	wxPaintDC dc(this);
 	PrepareDC(dc);
 	dc.DrawBitmap(m_bmp, 0, 0, true);
+#ifdef __APPLE__
+	// La imagen trae dibujada una version fija (y vieja). Se tapa y se escribe la real:
+	// la del codigo original mas el numero de entrega de esta adaptacion.
+	const bool dark = config->use_dark_theme;
+	const wxColour back = dark ? wxColour(51,51,51) : wxColour(255,255,255);
+	dc.SetPen(*wxTRANSPARENT_PEN); dc.SetBrush(wxBrush(back));
+	dc.DrawRectangle(150,100,m_bmp.GetWidth()-150-6,m_bmp.GetHeight()-100-5);
+	wxString version; version<<"v"<<VERSION<<"-" FORK_TAG;
+	wxFont font(14,wxFONTFAMILY_TELETYPE,wxFONTSTYLE_NORMAL,wxFONTWEIGHT_BOLD);
+	font.SetFaceName("Menlo"); // si no existe, queda la monoespaciada por defecto
+	wxSize ts;
+	for (;;) { // achicar hasta que entre debajo del titulo
+		dc.SetFont(font); ts = dc.GetTextExtent(version);
+		if (ts.GetWidth()<=190 || font.GetPointSize()<=8) break;
+		font.SetPointSize(font.GetPointSize()-1);
+	}
+	dc.SetTextForeground(dark ? wxColour(214,214,214) : wxColour(51,51,153));
+	dc.DrawText(version,343-ts.GetWidth(),117-ts.GetHeight()/2);
+#endif
 }
 
 void mxSplashScreen::OnTimer(wxTimerEvent &evt) {

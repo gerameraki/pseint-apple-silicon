@@ -20,8 +20,17 @@ private:
 	mxEvaluateDialog *evaluate_window;
 	ds_enum ds_state;
 	wxScrollBar *debug_speed;
-	wxBitmapButton *dp_button_run, *dp_button_step, *dp_button_pause;
-	wxButton *dp_button_evaluate;
+#ifdef __APPLE__
+	// botones propios con respuesta visual al presionarlos (ver mxFlatButton.h)
+	typedef class mxFlatButton dp_button_t;
+	typedef class mxFlatButton dp_text_button_t;
+	wxString dp_labels[BMP_COUNT];
+#else
+	typedef wxBitmapButton dp_button_t;
+	typedef wxButton dp_text_button_t;
+#endif
+	dp_button_t *dp_button_run, *dp_button_step, *dp_button_pause;
+	dp_text_button_t *dp_button_evaluate;
 	wxCheckBox *dp_check_step_in;
 	wxCheckBox *dp_check_backtrace;
 	wxCheckBox *dp_check_subtitles;

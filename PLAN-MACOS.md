@@ -39,6 +39,9 @@ Limitación: los eventos son sintéticos. Prueban la lógica de la aplicación, 
 | 25 | "Salir" figuraba con Alt+F4 y "Acerca de" fuera del menú de la aplicación | Convención de Windows | `wxApp::s_macExitMenuItemId` / `s_macAboutMenuItemId` | Aplicado; falta verlo en la barra de menú real |
 | 26 | El panel inferior decía "Errores de Sintaxis" al mostrar la ayuda de un comando | El título se cambiaba antes de saber si había errores | `ShowRTResult` solo cambia el título cuando corresponde | Verificado en capturas |
 | 27 | Las descripciones de los botones de comandos eran ambiguas | Textos originales muy breves | `bin/help/comandos.hlp` reescrito (qué hace, qué completar, ejemplo, variante con Shift) y tooltip propio por botón en `AddCommandButton` | Panel verificado en capturas; ejemplos ejecutados en el intérprete; tooltips no vistos (requieren mouse real) |
+| 28 | La barra de la ventana de ayuda usaba iconos PNG de baja resolución y botones nativos sin estado visible | Botones `wxBitmapButton` con PNG de 20 px; el "activado" se indicaba con un color de fondo que macOS ignora | Botones `mxFlatButton` con SF Symbols, estado activado (`SetToggled`), texto guía y Enter en el buscador | Verificado en capturas |
+| 29 | Los botones del panel "Paso a paso" no daban respuesta visual al presionarlos | Eran imágenes con el texto incluido sobre botones nativos | `mxFlatButton` con icono + texto (`SetContent`), iconos atenuados al deshabilitarse | Verificado: ciclo Primer Paso → Avanzar → Detener cambia textos e iconos |
+| 30 | El splash mostraba "v20210609", que no era la versión del programa | El número está dibujado en la imagen | `mxSplashScreen::OnPaint` lo tapa y escribe `VERSION` + `FORK_TAG` (macOS) | Verificado en captura |
 
 ## 3. Funciones recorridas (resultado correcto)
 
