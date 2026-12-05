@@ -36,6 +36,14 @@ endif
 
 include Makefile.common
 
+ifeq ("${ARCH}","mac")
+# iconos de la barra de herramientas con SF Symbols (solo en compilacion nativa en macOS)
+CXXFLAGS+=-DPSEINT_SF_SYMBOLS
+OBJS+=${OBJS_DIR}/osx_icons.o
+${OBJS_DIR}/osx_icons.o: osx_icons.mm osx_icons.h
+	${GPP} ${CXXFLAGS} -fobjc-arc -c osx_icons.mm -o $@
+endif
+
 clean:
 	${RM} ${OBJS} ../${BIN}/wxPSeInt{EXT} ${EXTRA_BINS} ${ICON}
 

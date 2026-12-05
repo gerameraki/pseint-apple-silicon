@@ -1,3 +1,4 @@
+#include "../wxPSeInt/autotest.h"
 #include <wx/msgdlg.h>
 #include <iostream>
 #include "../wxPSeInt/osdep.h"
@@ -24,6 +25,7 @@ static wxString EscapeString(wxString what) {
 }
 
 bool mxApplication::OnInit() {
+	AutoTest::Init("psterm");
 	
 	_handle_version_query("psTerm",false);
 	

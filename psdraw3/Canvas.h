@@ -2,6 +2,7 @@
 #define CANVAS_H
 #include <wx/glcanvas.h>
 #include <wx/timer.h>
+#include <wx/image.h>
 
 class MainWindow;
 
@@ -39,6 +40,8 @@ public:
 	void OnChar(wxKeyEvent &event);
 	void SetModifiers(unsigned int mods);
 	int GetModifiers() { return modifiers; }
+	void SyncModifiers(wxMouseEvent &event);
+	wxImage Capture(); ///< lee el framebuffer (solo para el modo de prueba automatizada)
 	DECLARE_EVENT_TABLE();
 };
 

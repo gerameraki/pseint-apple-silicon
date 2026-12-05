@@ -1,3 +1,5 @@
+#define AUTOTEST_WITH_STC
+#include "autotest.h"
 #include <iostream>
 #include <wx/image.h>
 #include <wx/socket.h>
@@ -23,6 +25,7 @@
 #include "mxStatusBar.h"
 #include "osdep.h"
 #include "mxSplashScreen.h"
+#include "ids.h"
 using namespace std;
 
 IMPLEMENT_APP(mxApplication)
@@ -30,6 +33,7 @@ IMPLEMENT_APP(mxApplication)
 wxSplashScreen *splash;
 
 bool mxApplication::OnInit() {
+	AutoTest::Init("wxpseint");
 	
 #ifndef DEBUG
 	wxDisableAsserts();
@@ -102,11 +106,21 @@ bool mxApplication::OnInit() {
 	bitmaps = new mxArt(config->images_path);
 	help = new HelpManager;
 	
+#ifdef __APPLE__
+	// en macOS "Salir" (Cmd+Q) y "Acerca de" van en el menu de la aplicacion
+	wxApp::s_macExitMenuItemId = mxID_FILE_EXIT;
+	wxApp::s_macAboutMenuItemId = mxID_HELP_ABOUT;
+#endif
 	// create main window
 	if (config->size_x<=0 || config->size_y<=0)
 		main_window = new mxMainWindow(wxDefaultPosition, wxSize(800, 600));
 	else
 		main_window = new mxMainWindow(wxPoint(config->pos_x,config->pos_y), wxSize(config->size_x,config->size_y));
+#ifdef __APPLE__
+	// la barra de herramientas nativa (en la barra de titulo) se crea despues y agranda la
+	// ventana: sin esto crecia unos 50px de alto en cada inicio
+	if (config->size_x>0 && config->size_y>0) main_window->SetSize(wxSize(config->size_x,config->size_y));
+#endif
 	main_window->Maximize(config->maximized);
 	main_window->Show(true);
 	if (logger || argc==1) {
@@ -143,7 +157,10 @@ bool mxApplication::OnInit() {
 		main_window->NewProgram();
 		main_window->ProfileChanged();
 	} else {
-#ifndef DISABLE_UPDATES_CHECKER
+#if defined(__APPLE__)
+		// compilacion no oficial para macOS: no se consulta el servidor del proyecto original
+		// (ofreceria descargar la version oficial, que no incluye esta adaptacion)
+#elif !defined(DISABLE_UPDATES_CHECKER)
 		if (config->check_for_updates) 
 			mxUpdatesChecker::BackgroundCheck();
 #else

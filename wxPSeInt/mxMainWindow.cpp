@@ -21,6 +21,7 @@
 #include "DebugManager.h"
 #include "mxDesktopTestPanel.h"
 #include "mxEvaluateDialog.h"
+#include "fork_info.h"
 #include "mxUpdatesChecker.h"
 #include "mxConfig.h"
 #include "mxProfile.h"
@@ -233,6 +234,20 @@ mxMainWindow::mxMainWindow(wxPoint pos, wxSize size)
 	
 	aui_manager.SetFlags(aui_manager.GetFlags() | wxAUI_MGR_TRANSPARENT_DRAG|wxAUI_MGR_LIVE_RESIZE);
 	aui_manager.GetArtProvider()->SetMetric(wxAUI_DOCKART_GRADIENT_TYPE,wxAUI_GRADIENT_NONE);
+#ifdef __APPLE__
+	// en macOS los titulos de los paneles salian gris claro sobre gris (casi ilegibles):
+	// fijar colores con buen contraste
+	{
+		wxAuiDockArt *art = aui_manager.GetArtProvider();
+		art->SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_COLOUR,wxColour(222,222,222));
+		art->SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_GRADIENT_COLOUR,wxColour(222,222,222));
+		art->SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR,wxColour(30,30,30));
+		art->SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_COLOUR,wxColour(190,210,240));
+		art->SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_GRADIENT_COLOUR,wxColour(190,210,240));
+		art->SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR,wxColour(0,0,0));
+		art->SetColour(wxAUI_DOCKART_BORDER_COLOUR,wxColour(170,170,170));
+	}
+#endif
 	aui_manager.Update();
 
 	SetDropTarget(new mxDropTarget(NULL));
@@ -405,14 +420,21 @@ void mxMainWindow::CreateToolbars() {
 }
 
 static void AddCommandButton(wxBoxSizer *sizer, wxPanel *panel, wxWindowID id, wxString image, wxString text) {
-	static wxString tooltip = utils->FixTooltip(
-		_Z("Con estos botones puede insertar instrucciones o estructuras de control "
-		   "en el pseudocódigo. Al seleccionar uno se introduce en el algoritmo dicha "
-		   "instrucción o estructura, se marcan con recuadros los argumentos que debe "
-		   "completar, y se presenta en la parte inferior de la ventana una ayuda "
-		   "rápida acerca de la misma. Puede mantener presionada la tecla shift para "
-		   "insertar versiones alternativas o variantes de estos comandos y estructuras."));
-	wxButton *but = utils->AddImgButton(sizer,panel,id,DIR_PLUS_FILE_2("inst",config->big_icons?"52":"35",image),text);
+	// ayuda emergente propia de cada boton: que hace la instruccion y cuando conviene usarla
+	// (la explicacion completa, con ejemplo, se muestra abajo al insertarla: ver comandos.hlp)
+	const char *what = "";
+	switch (id) {
+	case mxID_CMD_ESCRIBIR: what = "Escribir: muestra en pantalla un mensaje, el valor de una variable o el resultado de un cálculo. Con Shift: sin saltar de línea."; break;
+	case mxID_CMD_LEER:     what = "Leer: espera a que el usuario escriba un dato con el teclado y lo guarda en una variable."; break;
+	case mxID_CMD_ASIGNAR:  what = "Asignar: guarda en una variable un valor o el resultado de un cálculo (lo que tenía antes se pierde)."; break;
+	case mxID_CMD_SI:       what = "Si-Entonces: toma una decisión; ejecuta unas acciones si la condición es verdadera y otras si es falsa. Con Shift: sin la parte SiNo."; break;
+	case mxID_CMD_SEGUN:    what = "Según: elige entre varios caminos según el valor de una variable (por ejemplo, las opciones de un menú)."; break;
+	case mxID_CMD_MIENTRAS: what = "Mientras: repite instrucciones mientras la condición sea verdadera; la revisa antes de cada vuelta, así que puede no ejecutarse nunca."; break;
+	case mxID_CMD_REPETIR:  what = "Repetir: repite instrucciones y revisa la condición al final, así que se ejecutan al menos una vez. Con Shift: la otra variante (Hasta Que / Mientras Que)."; break;
+	case mxID_CMD_PARA:     what = "Para: repite instrucciones una cantidad conocida de veces, con una variable que lleva la cuenta. Con Shift: Para Cada (recorre un arreglo)."; break;
+	}
+	wxString tooltip = utils->FixTooltip(wxString(_Z(what)) + _Z(" Al hacer click se inserta en el pseudocódigo, con recuadros en lo que hay que completar."));
+	wxControl *but = utils->AddImgButton(sizer,panel,id,DIR_PLUS_FILE_2("inst",config->big_icons?"52":"35",image),text);
 	but->SetToolTip(tooltip); but->SetMinSize(wxSize(but->GetMinSize().GetWidth(),10));
 }
 
@@ -1569,7 +1591,17 @@ void mxMainWindow::ResetInLogMode() {
 }
 	
 void mxMainWindow::OnHelpUpdates(wxCommandEvent &evt) {
-#ifdef DISABLE_UPDATES_CHECKER
+#if defined(__APPLE__)
+	wxMessageBox(_Z("Esta es una compilación no oficial de PSeInt para macOS\n"
+					"(Apple Silicon), adaptada por " FORK_AUTHOR ".\n"
+					"No se actualiza desde el sitio del proyecto original.\n"
+					"\n"
+					"Las nuevas versiones de esta adaptación se publican\n"
+					"en el mismo lugar de donde la descargó.\n"
+					"\n"
+					"Sitio oficial de PSeInt: http://pseint.sourceforge.net"),
+				 _Z("Buscar Actualizaciones"),wxOK|wxICON_INFORMATION,this);
+#elif defined(DISABLE_UPDATES_CHECKER)
 	wxMessageBox("Esta funcionalidad ya no está disponible en\n"
 				 "sistemas Windows debido a que muchos antivirus\n"
 				 "confunden el módulo encargado de realizar esta\n"
@@ -1735,6 +1767,7 @@ void mxMainWindow::CreateButtonSubProceso(wxPanel *panel, wxSizer *sizer){
 	if (cfg_lang[LS_ENABLE_USER_FUNCTIONS]) {
 		wxString but_label = cfg_lang[LS_PREFER_FUNCION]?_Z("Función"):(cfg_lang[LS_PREFER_ALGORITMO]?_Z("SubAlgoritmo"):_Z("SubProceso"));
 		button_subproc = utils->AddImgButton(sizer,panel,mxID_CMD_SUBPROCESO,DIR_PLUS_FILE_2("inst",config->big_icons?"52":"35","funcion.png"),but_label);
+		button_subproc->SetToolTip(utils->FixTooltip(but_label+_Z(": define un bloque de instrucciones con nombre propio, que se puede usar las veces que haga falta desde el algoritmo; puede recibir datos y devolver un resultado. Con Shift: sin valor de retorno.")));
 	} else 
 		button_subproc = NULL;
 }
@@ -1993,8 +2026,10 @@ void mxMainWindow::ShowPanel (wxString helper, wxWindow * panel, bool anim) {
 			aui_manager.Update(); 
 			wxTheApp->Yield(true);
 		} while (w!=final_w);
-		pi.MinSize(-1,_min_size);
-		pi.MaxSize(-1,-1); pi.BestSize(-1,-1);
+		// conservar el ancho final como minimo/preferido: con wx>=3.3, si se dejan en -1
+		// el dock se recalcula y el panel queda colapsado (se ve un instante y "desaparece")
+		pi.MinSize(final_w,_min_size);
+		pi.MaxSize(-1,-1); pi.BestSize(final_w,-1);
 	} else {
 		pi.MinSize(final_w,_min_size);
 	}
@@ -2248,9 +2283,11 @@ void mxMainWindow::OnSourceClose (mxSource * src) {
 }
 
 void mxMainWindow::QuickHelpPanelPolicy::ShowRTResult (bool errors, bool force) {
-	m_aui->GetPane(m_ctrl).Caption("Errores de Sintaxis");
 	if ( (!m_visible || (m_mode!=QHM_RT_ERROR && m_mode!=QHM_RT_RESULT) ) && !force) return;
 	if (m_mode==QHM_RT_RESULT && errors==(m_last_code!=0)) return;
+	// el titulo se cambia recien aca: antes se cambiaba aunque el panel siguiera mostrando
+	// otra cosa (ej: la ayuda de un comando quedaba titulada "Errores de Sintaxis")
+	m_aui->GetPane(m_ctrl).Caption("Errores de Sintaxis");
 	m_mode = QHM_RT_RESULT; m_last_code = errors?1:0;
 	if (errors) 
 		m_ctrl->SetPage(_Z("La sintaxis no es correcta. Haga click sobre los errores señalados en el pseudocódigo para más detalles."));

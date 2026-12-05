@@ -1,76 +1,128 @@
 ESCRIBIR
+  Muestra en la pantalla un mensaje, el valor de una variable o el resultado de un cálculo. Úselo para darle indicaciones al usuario ("Ingrese su edad:") y para informar los resultados del algoritmo.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{lista_de_expresiones}: complete aquí la lista de expresiones que desea mostrar separadas por comas(,).</LI>
+  <LI>{lista_de_expresiones}: lo que quiere mostrar. Los textos van entre comillas; las variables y los cálculos, sin comillas. Si son varias cosas, sepárelas con comas y se muestran una a continuación de la otra.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Escribir "Ingrese su nombre:"<BR>Escribir "El total es: ", precio*cantidad</TT>
+  <BR><BR>Después de mostrar, el cursor pasa a la línea siguiente. Si quiere que lo próximo quede en la misma línea, agregue <TT>Sin Saltar</TT> al final (o inserte el comando manteniendo presionada la tecla Shift).
 LEER
+  Detiene el algoritmo hasta que el usuario escribe un dato con el teclado y presiona Enter, y guarda ese dato en una variable para usarlo después. Conviene poner antes un Escribir que le diga al usuario qué se espera que ingrese.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{lista_de_variables}: complete aquí la lista de variables que desea ingresar separadas por comas(,).</LI>
+  <LI>{lista_de_variables}: el nombre de la variable donde se guardará el dato. Para pedir varios datos seguidos, escriba varias variables separadas por comas.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Escribir "Ingrese su edad:"<BR>Leer edad<BR>Leer base, altura</TT>
 ASIGNAR
+  Guarda un valor en una variable. Primero se calcula lo que está a la derecha de la flecha y el resultado se guarda en la variable de la izquierda; el valor que la variable tenía antes se pierde. Se usa para guardar resultados de cálculos, llevar cuentas y acumular totales.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{variable}: complete aquí el nombre de la variable cuyo contenido desea modificar.</LI>
-  <LI>{expresion}: complete aquí la expresión cuyo resultado desea asignar a {variable}.</LI>
+  <LI>{variable}: el nombre de la variable que recibe el valor.</LI>
+  <LI>{expresion}: el valor a guardar. Puede ser un número, un texto entre comillas, otra variable o un cálculo.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>area &lt;- base*altura/2<BR>contador &lt;- contador+1<BR>nombre &lt;- "Ana"</TT>
 SI - ENTONCES
+  Permite que el algoritmo tome una decisión: evalúa una condición y, según sea verdadera o falsa, ejecuta unas acciones u otras. En esta variante solo hay acciones para cuando la condición es verdadera; si es falsa, no se hace nada y el algoritmo sigue después de FinSi.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{expresion_logica}: complete aquí la condición a evaluar para decidir que grupo de acciones se deben ejecutar.</LI>
-  <LI>{acciones_por_verdadero}: complete aquí las acciones que se deben ejecutar si la condición ({expresion_logica}) resulta verdadera.</LI>
+  <LI>{expresion_logica}: la condición, es decir, una pregunta que se responde con verdadero o falso (por ejemplo, <TT>edad>=18</TT>).</LI>
+  <LI>{acciones_por_verdadero}: las instrucciones que se ejecutan solo si la condición es verdadera.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Si nota>=6 Entonces<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Aprobado"<BR>FinSi</TT>
 SI - ENTONCES - SINO
+  Permite que el algoritmo tome una decisión: evalúa una condición y, según sea verdadera o falsa, ejecuta unas acciones u otras. Siempre se ejecuta uno solo de los dos grupos de acciones.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{expresion_logica}: complete aquí la condición a evaluar para decidir que grupo de acciones se deben ejecutar.</LI>
-  <LI>{acciones_por_verdadero}: complete aquí las acciones que se deben ejecutar si la condición ({expresion_logica}) resulta verdadera.</LI>
-  <LI>{acciones_por_falso}: complete aquí las acciones que se deben ejecutar si la condición ({expresion_logica}) resulta falsa. Si no desea realizar nada en este caso, elimine esta linea y la anterior (SINO).</LI>
+  <LI>{expresion_logica}: la condición, es decir, una pregunta que se responde con verdadero o falso (por ejemplo, <TT>edad>=18</TT>).</LI>
+  <LI>{acciones_por_verdadero}: las instrucciones que se ejecutan si la condición es verdadera.</LI>
+  <LI>{acciones_por_falso}: las instrucciones que se ejecutan si la condición es falsa. Si en ese caso no hay que hacer nada, borre esta línea y la línea SiNo.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Si nota>=6 Entonces<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Aprobado"<BR>SiNo<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Desaprobado"<BR>FinSi</TT>
+  <BR><BR>Para insertar la variante sin SiNo, mantenga presionada la tecla Shift al hacer click en el botón.
 SEGUN
+  Elige entre varios caminos según el valor que tenga una variable. Es más claro que encadenar muchos Si cuando hay varias opciones posibles, como en un menú. Se ejecutan solamente las acciones de la opción que coincide con el valor.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{variable_numerica}: complete aquí la variable cuyo contenido se debe evaluar para decidir que acciones ejecutar.</LI>
-  <LI>{opcion_n} y {secuencia_de_acciones_n}: reemplaze {opcion_n} por un posible valores para {variable_numerica} y complete {secuencia_de_acciones_n} con las instrucciones a ejecutar en caso de que el valor coincida. Puede agregar {opcion_n} y {secuencia_de_acciones_n} tantas veces como sea necesario para cubrir los casos que correspondan. Puede asociar más de una opción a un mismo grupo de acciones colocando en {opcion_n} la lista de valores separados por comas.</LI>
-  <LI>{secuencia_de_acciones_dom}: complete aqui el conjunto de instrucciones a ejecutar si el valor de {variable_numerica} no coincide con ninguna de las opciones anteriormente planteadas. Si no desea incluir un conjunto de acciones para estos casos elimine esta linea y la anterior (De Otro Modo:).</LI>
+  <LI>{variable_numerica}: la variable (o expresión) cuyo valor decide qué opción se ejecuta.</LI>
+  <LI>{opcion_n}: un valor posible. Si varios valores llevan a las mismas acciones, escríbalos juntos separados por comas (por ejemplo, <TT>6,7:</TT>). Puede agregar todas las opciones que necesite.</LI>
+  <LI>{secuencia_de_acciones_n}: las instrucciones para esa opción.</LI>
+  <LI>{secuencia_de_acciones_dom}: lo que se hace si el valor no coincide con ninguna opción. Si no hace falta, borre esa línea y la línea De Otro Modo.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Segun opcion Hacer<BR>&nbsp;&nbsp;&nbsp;&nbsp;1:<BR>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Eligió sumar"<BR>&nbsp;&nbsp;&nbsp;&nbsp;2:<BR>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Eligió restar"<BR>&nbsp;&nbsp;&nbsp;&nbsp;De Otro Modo:<BR>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Opción no válida"<BR>FinSegun</TT>
 MIENTRAS
+  Repite un grupo de instrucciones mientras una condición sea verdadera. La condición se revisa antes de cada vuelta, así que si es falsa desde el principio las instrucciones no se ejecutan ninguna vez. Es la opción indicada cuando no se sabe de antemano cuántas repeticiones harán falta.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{expresion_logica}: complete aquí la condición que se debe evaluar para realizar una iteración.</LI>
-  <LI>{secuencia_de_acciones}: complete aqui la lista de instrucciones que desea repetir mientras la condicion {expresion_logica} sea verdadera. Recuerde que debe incluir aquí alguna acción que pueda modificar dicha condición.</LI>
+  <LI>{expresion_logica}: la condición que debe cumplirse para dar otra vuelta.</LI>
+  <LI>{secuencia_de_acciones}: las instrucciones a repetir. Alguna de ellas tiene que cambiar algo de la condición; si no, el ciclo no termina nunca.</LI>
   </UL>
-REPETIR - MIENTRAS QUE
-  <UL>
-  <LI>{secuencia_de_acciones}: complete aqui la lista de instrucciones que desea repetir hasta que la condicion {expresion_logica} sea verdadera. Recuerde que debe incluir aquí alguna acción que pueda modificar dicha condición.</LI>
-  <LI>{expresion_logica}: complete aquí la condición que se debe evaluar para determinar si se continúa iterando.</LI>
-  </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Leer clave<BR>Mientras clave&lt;>1234 Hacer<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Clave incorrecta, intente de nuevo:"<BR>&nbsp;&nbsp;&nbsp;&nbsp;Leer clave<BR>FinMientras</TT>
 REPETIR - HASTA QUE
+  Repite un grupo de instrucciones y revisa la condición al final de cada vuelta, por lo que las instrucciones se ejecutan siempre al menos una vez. Es útil, por ejemplo, para pedir un dato y volver a pedirlo si no es válido. En esta variante se repite <B>hasta que</B> la condición se cumpla: cuando la condición es verdadera, el ciclo termina.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{secuencia_de_acciones}: complete aqui la lista de instrucciones que desea repetir hasta que la condicion {expresion_logica} sea verdadera. Recuerde que debe incluir aquí alguna acción que pueda modificar dicha condición.</LI>
-  <LI>{expresion_logica}: complete aquí la condición que se debe evaluar para determinar si se continúa iterando.</LI>
+  <LI>{secuencia_de_acciones}: las instrucciones a repetir. Alguna de ellas tiene que poder cambiar la condición; si no, el ciclo no termina nunca.</LI>
+  <LI>{expresion_logica}: la condición que, al cumplirse, termina el ciclo.</LI>
   </UL>
-PARA CADA
+  <BR><B>Ejemplo:</B><BR><TT>Repetir<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Ingrese un número positivo:"<BR>&nbsp;&nbsp;&nbsp;&nbsp;Leer n<BR>Hasta Que n>0</TT>
+  <BR><BR>Para insertar la otra variante (Mientras Que), mantenga presionada la tecla Shift al hacer click en el botón.
+REPETIR - MIENTRAS QUE
+  Repite un grupo de instrucciones y revisa la condición al final de cada vuelta, por lo que las instrucciones se ejecutan siempre al menos una vez. Es útil, por ejemplo, para pedir un dato y volver a pedirlo si no es válido. En esta variante se repite <B>mientras</B> la condición se cumpla: cuando la condición es falsa, el ciclo termina.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{id_elemento}: ingrese aquí un nuevo identificador/nombre de variable, que representará en cada iteración un elemento del arreglo.</LI>
-  <LI>{id_arreglo}: introduzca aquí el identificador/nombre del arreglo a recorrer.</LI>
+  <LI>{secuencia_de_acciones}: las instrucciones a repetir. Alguna de ellas tiene que poder cambiar la condición; si no, el ciclo no termina nunca.</LI>
+  <LI>{expresion_logica}: la condición que debe cumplirse para dar otra vuelta.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Repetir<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Ingrese un número positivo:"<BR>&nbsp;&nbsp;&nbsp;&nbsp;Leer n<BR>Mientras Que n&lt;=0</TT>
+  <BR><BR>Para insertar la otra variante (Hasta Que), mantenga presionada la tecla Shift al hacer click en el botón.
 PARA
+  Repite un grupo de instrucciones una cantidad conocida de veces, usando una variable que lleva la cuenta sola: empieza en un valor, aumenta en cada vuelta y el ciclo termina cuando pasa el valor final. Es la opción indicada para contar, recorrer un arreglo por posición o repetir algo N veces.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{variable_numerica}: complete aquí el identificador de la variable que utilizará para iterar.</LI>
-  <LI>{valor_inicial}: introduzca aquí el valor de {variable_numerica} desde el cual se comenzará a iterar.</LI>
-  <LI>{valor_final}: introduzca aquí el valor final de {variable_numerica} hasta el cual se continuará iterando.</LI>
-  <LI>{paso}: introduzca aquí el incremente que se debe realizar a {variable_numerica} en cada iteración.</LI>
-  <LI>{secuencia_de_acciones}: complete aqui la lista de instrucciones que desea repetir en cada iteración.</LI>
+  <LI>{variable_numerica}: la variable que lleva la cuenta (se suele usar <TT>i</TT>).</LI>
+  <LI>{valor_inicial}: el valor con el que empieza.</LI>
+  <LI>{valor_final}: el último valor con el que se ejecutan las instrucciones.</LI>
+  <LI>{paso}: cuánto aumenta la variable en cada vuelta. Si aumenta de 1 en 1 puede borrar <TT>Con Paso {paso}</TT>; para contar hacia atrás use un paso negativo.</LI>
+  <LI>{secuencia_de_acciones}: las instrucciones a repetir en cada vuelta.</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Para i&lt;-1 Hasta 10 Con Paso 1 Hacer<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "Vuelta número ", i<BR>FinPara</TT>
+  <BR><BR>Para insertar la variante Para Cada (recorre los elementos de un arreglo), mantenga presionada la tecla Shift al hacer click en el botón.
+PARA CADA
+  Recorre un arreglo completo, elemento por elemento, sin necesidad de llevar la cuenta de las posiciones. En cada vuelta, la variable indicada representa al elemento que toca.
+  <BR><BR><B>Qué completar:</B>
+  <UL>
+  <LI>{id_elemento}: un nombre nuevo de variable; en cada vuelta representa a un elemento del arreglo.</LI>
+  <LI>{id_arreglo}: el nombre del arreglo a recorrer.</LI>
+  <LI>{secuencia_de_acciones}: las instrucciones a repetir para cada elemento.</LI>
+  </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Para Cada nota de notas Hacer<BR>&nbsp;&nbsp;&nbsp;&nbsp;suma &lt;- suma+nota<BR>FinPara</TT>
 SUBPROCESO
+  Define un bloque de instrucciones con nombre propio, separado del algoritmo principal, que se puede usar ("llamar") todas las veces que haga falta escribiendo solo su nombre. Sirve para no repetir código y para dividir un problema grande en partes más simples. Puede recibir datos (argumentos) y, si se quiere, devolver un resultado. Se escribe fuera del algoritmo principal.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{variable_de_retorno}: si su función/subproceso calcula y devuelve algún valor, complete aquí el nombre de la variable que utilizará para almacenar ese valor; si su función/subproceso no devuelve nada puede eliminar la variable y la flecha de asignación.</LI>
-  <LI>{nombre}: introduzca aquí el nombre que recibirá la función/subproceso.</LI>
-  <LI>{argumentos}: introduzca aquí la lista de argumentos que requiere su función, utlizando comas para separarlos, e ingresando el identificador para cada uno y opcionalmente las palabras clave "por valor" o "por referencia" para indicar el tipo de pasaje; si la función/subproceso no requiere argumentos puede dejar este campo en blanco, y opcionalmente omitir los paréntesis.</LI>
+  <LI>{variable_de_retorno}: la variable cuyo valor se devuelve como resultado. Si no devuelve nada, borre la variable y la flecha.</LI>
+  <LI>{Nombre}: el nombre con el que se lo va a llamar.</LI>
+  <LI>{Argumentos}: los datos que recibe, separados por comas. Si no recibe ninguno, déjelo vacío. A cada argumento se le puede agregar <TT>Por Valor</TT> (recibe una copia) o <TT>Por Referencia</TT> (puede modificar la variable original).</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>SubProceso resultado &lt;- Promedio ( a, b )<BR>&nbsp;&nbsp;&nbsp;&nbsp;resultado &lt;- (a+b)/2<BR>FinSubProceso<BR><BR>Algoritmo principal<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "El promedio es ", Promedio(4,8)<BR>FinAlgoritmo</TT>
+  <BR><BR>Para insertar la variante que no devuelve ningún valor, mantenga presionada la tecla Shift al hacer click en el botón.
 SUBALGORITMO
+  Define un bloque de instrucciones con nombre propio, separado del algoritmo principal, que se puede usar ("llamar") todas las veces que haga falta escribiendo solo su nombre. Sirve para no repetir código y para dividir un problema grande en partes más simples. Puede recibir datos (argumentos) y, si se quiere, devolver un resultado. Se escribe fuera del algoritmo principal.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{variable_de_retorno}: si su función/subproceso calcula y devuelve algún valor, complete aquí el nombre de la variable que utilizará para almacenar ese valor; si su función/subproceso no devuelve nada puede eliminar la variable y la flecha de asignación.</LI>
-  <LI>{nombre}: introduzca aquí el nombre que recibirá la función/subproceso.</LI>
-  <LI>{argumentos}: introduzca aquí la lista de argumentos que requiere su función, utlizando comas para separarlos, e ingresando el identificador para cada uno y opcionalmente las palabras clave "por valor" o "por referencia" para indicar el tipo de pasaje; si la función/subproceso no requiere argumentos puede dejar este campo en blanco, y opcionalmente omitir los paréntesis.</LI>
+  <LI>{variable_de_retorno}: la variable cuyo valor se devuelve como resultado. Si no devuelve nada, borre la variable y la flecha.</LI>
+  <LI>{Nombre}: el nombre con el que se lo va a llamar.</LI>
+  <LI>{Argumentos}: los datos que recibe, separados por comas. Si no recibe ninguno, déjelo vacío. A cada argumento se le puede agregar <TT>Por Valor</TT> (recibe una copia) o <TT>Por Referencia</TT> (puede modificar la variable original).</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>SubAlgoritmo resultado &lt;- Promedio ( a, b )<BR>&nbsp;&nbsp;&nbsp;&nbsp;resultado &lt;- (a+b)/2<BR>FinSubAlgoritmo<BR><BR>Algoritmo principal<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "El promedio es ", Promedio(4,8)<BR>FinAlgoritmo</TT>
+  <BR><BR>Para insertar la variante que no devuelve ningún valor, mantenga presionada la tecla Shift al hacer click en el botón.
 FUNCION
+  Define un bloque de instrucciones con nombre propio, separado del algoritmo principal, que se puede usar ("llamar") todas las veces que haga falta escribiendo solo su nombre. Sirve para no repetir código y para dividir un problema grande en partes más simples. Puede recibir datos (argumentos) y, si se quiere, devolver un resultado. Se escribe fuera del algoritmo principal.
+  <BR><BR><B>Qué completar:</B>
   <UL>
-  <LI>{variable_de_retorno}: si su función/subproceso calcula y devuelve algún valor, complete aquí el nombre de la variable que utilizará para almacenar ese valor; si su función/subproceso no devuelve nada puede eliminar la variable y la flecha de asignación.</LI>
-  <LI>{nombre}: introduzca aquí el nombre que recibirá la función/subproceso.</LI>
-  <LI>{argumentos}: introduzca aquí la lista de argumentos que requiere su función, utlizando comas para separarlos, e ingresando el identificador para cada uno y opcionalmente las palabras clave "por valor" o "por referencia" para indicar el tipo de pasaje; si la función/subproceso no requiere argumentos puede dejar este campo en blanco, y opcionalmente omitir los paréntesis.</LI>
+  <LI>{variable_de_retorno}: la variable cuyo valor se devuelve como resultado. Si no devuelve nada, borre la variable y la flecha.</LI>
+  <LI>{Nombre}: el nombre con el que se lo va a llamar.</LI>
+  <LI>{Argumentos}: los datos que recibe, separados por comas. Si no recibe ninguno, déjelo vacío. A cada argumento se le puede agregar <TT>Por Valor</TT> (recibe una copia) o <TT>Por Referencia</TT> (puede modificar la variable original).</LI>
   </UL>
+  <BR><B>Ejemplo:</B><BR><TT>Funcion resultado &lt;- Promedio ( a, b )<BR>&nbsp;&nbsp;&nbsp;&nbsp;resultado &lt;- (a+b)/2<BR>FinFuncion<BR><BR>Algoritmo principal<BR>&nbsp;&nbsp;&nbsp;&nbsp;Escribir "El promedio es ", Promedio(4,8)<BR>FinAlgoritmo</TT>
+  <BR><BR>Para insertar la variante que no devuelve ningún valor, mantenga presionada la tecla Shift al hacer click en el botón.

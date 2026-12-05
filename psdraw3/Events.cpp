@@ -1,4 +1,8 @@
 #include <cstdlib>
+#include <cmath>
+#ifdef __APPLE__
+#	include <unistd.h>
+#endif
 #include <iostream>
 #include "GLstuff.h"
 #include "Events.h"
@@ -18,7 +22,8 @@ using namespace std;
 
 #define mouse_setted_delta 1000
 static int mouse_setted_x,mouse_setted_y; // posicion del click que va a setear el mouse en una entidad cuando se mueva, con correccion de y y zoom aplicados
-Entity *to_set_mouse = nullptr; // lo que se va a setear en mouse cuando el cursor se mueva un poco si sigue apretado el botón
+Entity *to_set_mouse = nullptr;
+double g_wheel_steps = 1; // cantidad de "pasos" del ultimo evento de rueda (lo fija Canvas::OnMouseWheel) // lo que se va a setear en mouse cuando el cursor se mueva un poco si sigue apretado el botón
 
 static Entity *DuplicateEntity(Entity *orig, bool and_next_one_too = false) {
 	Entity *nueva=new Entity(orig->type,orig->label);
@@ -72,6 +77,16 @@ void Raise() {
 
 void idle_func() {
 	ReadComm();
+#ifdef __APPLE__
+	// si wxPSeInt (el proceso padre) termino sin avisar (cierre forzado, falla), este editor
+	// quedaba abierto y huerfano, sin forma de aplicar los cambios: cerrarlo tambien
+	static const pid_t parent_pid = getppid();
+	static int parent_check = 0;
+	if (++parent_check>=40) { // ~1 vez por segundo
+		parent_check = 0;
+		if (parent_pid>1 and getppid()!=parent_pid) Salir(true);
+	}
+#endif
 	const int _delta_t=25000;
 	static long long last = wxGetLocalTimeMillis().GetValue();
 	long long now = wxGetLocalTimeMillis().GetValue();
@@ -269,11 +284,17 @@ void FinishMultipleSelection(int x0, int y0, int x1, int y1) {
 void mouse_cb(int button, int state, int x, int y) {
 	if (g_process_selector->IsActive()) { g_process_selector->ProcessClick(button,state,x,y); return; }
 	to_set_mouse = nullptr;
-	if ((not g_state.panning) and (not g_state.selecting_zoom) and (not g_state.selecting_entities))
+	// Si se suelta el boton con una entidad agarrada hay que procesarlo siempre. Antes, un
+	// click muy rapido sobre la barra de formas (ej: "tap" del trackpad) soltaba el boton
+	// cuando la barra todavia no se habia ocultado, la barra se quedaba con el evento y la
+	// entidad nueva quedaba pegada al mouse sin poder soltarse.
+	bool releasing_entity = button==ZMB_LEFT and state==ZMB_UP and g_state.mouse;
+	if ((not releasing_entity) and (not g_state.panning) and (not g_state.selecting_zoom) and (not g_state.selecting_entities))
 		if (g_shapes_bar->ProcessMouse(button,state,x,y)) return;
 	fix_mouse_coords(x,y);
 	if (button==ZMB_WHEEL_DOWN||button==ZMB_WHEEL_UP) {
 		double k = g_canvas->GetModifiers()==MODIFIER_SHIFT ? 1.01 : 1.10;
+		k = pow(k,g_wheel_steps); // proporcional a cuanto se giro la rueda / deslizo el trackpad
 		double f=button==ZMB_WHEEL_UP?1.0/k:k;
 		g_view.zoom *= f;
 		double dx = x/f-x, dy = y/f-y;
@@ -350,6 +371,11 @@ void mouse_cb(int button, int state, int x, int y) {
 }
 
 void keyboard_cb(unsigned char key/*, int x, int y*/) {
+	if (g_process_selector->IsActive()) {
+		// con la lista de subprocesos abierta, Esc cierra la lista (antes cerraba todo el editor)
+		if (key==27) g_process_selector->Hide();
+		return;
+	}
 	if (key=='\t') g_shapes_bar->ToggleFixed();
 	if (not g_state.edit) {
 		if (key==27) Salir();
@@ -412,7 +438,10 @@ void FocusEntity(LineInfo *li) {
 //	else if (not li->proceso) debug_current=nullptr; 
 }
 
+int g_modified_lock = 0; // >0: lo que se haga no cuenta como cambio del diagrama
+
 void SetModified( ) {
+	if (g_modified_lock) return;
 	if (g_state.modified) return;
 	g_state.modified = true;
 	if (not g_state.loading) NotifyModification();

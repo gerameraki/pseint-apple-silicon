@@ -1,0 +1,24 @@
+# Compilacion nativa en macOS (Apple Silicon o Intel) con Xcode CLT + wxWidgets de Homebrew
+#   make ARCH=mac
+ARCH=mac
+TEMP=temp/mac_release
+BIN=bin
+EXT=
+MACOS=1
+
+RM=rm -f
+MKDIR=mkdir -p
+
+GCC=clang
+GPP=clang++
+AR=ar
+
+CFLAGS=-O2 -DNDEBUG
+CXXFLAGS=-O2 -DNDEBUG -std=c++17 -Wno-invalid-source-encoding -Wno-inconsistent-missing-override -Wno-deprecated-declarations
+LDFLAGS=-headerpad_max_install_names
+
+WX_CXXFLAGS=`wx-config --cppflags` -DWX3
+WX_LDFLAGS=`wx-config --libs std,stc,aui`
+
+GL_CXXFLAGS=`wx-config --cppflags` -DGL_SILENCE_DEPRECATION
+GL_LDFLAGS=`wx-config --libs gl,std` -framework OpenGL

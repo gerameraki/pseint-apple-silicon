@@ -9,6 +9,7 @@
 #include "ConfigManager.h"
 #include "mxUtils.h"
 #include "version.h"
+#include "fork_info.h"
 #include <wx/html/htmlwin.h>
 #include <wx/msgdlg.h>
 #include <wx/textfile.h>
@@ -73,7 +74,14 @@ wxString mxAboutWindow::MakePageText(bool full) {
 	text<<_Z("<A href=\"about\">(ver más...)</A><BR><BR>");
 	text<<_Z("Este software es Libre y gratuito.<BR>Se distribuye bajo licencia GPL</B><BR>(<A href=\"gpl\">General Public License</A>)");
 	text<<_Z("<BR><BR><B><A href=\"pseint\">http://pseint.sourceforge.net</A></B><BR></CENTER>");
-	text<<_Z("</TD></TR></TABLE></CENTER><HR><BR>");
+	text<<_Z("</TD></TR></TABLE></CENTER><HR>");
+#ifdef __APPLE__
+	// compilacion no oficial: se informa quien la adapto, sin tocar los creditos del autor
+	text<<_Z("<CENTER>Adaptación para macOS Apple Silicon (" FORK_YEAR "): <B>" FORK_AUTHOR "</B><BR>");
+	text<<_Z(FORK_EMAIL "<BR>");
+	text<<_Z("<I>Compilación no oficial, basada en PSeInt ")<<VERSION<<_Z(". No es obra ni responsabilidad del autor original.</I></CENTER><HR>");
+#endif
+	text<<_Z("<BR>");
 	
 //	text<<_Z("<A href=\"about\">Click aqui</A> para ver información más detallada sobre la ");
 //	text<<_Z("licencia de PSeInt y de las bibliotecas y otros componentes de terceros que utiliza.");
@@ -90,6 +98,13 @@ wxString mxAboutWindow::MakePageText(bool full) {
 	}
 	text<<version_info;
 	version_info<<_Z("\n");
+#ifdef __APPLE__
+	{
+		wxString fork_version; fork_version<<_Z("Compilación para macOS Apple Silicon: ")<<VERSION<<"-" FORK_TAG;
+		text<<"<BR>"<<fork_version;
+		version_info<<fork_version<<"\n";
+	}
+#endif
 	
 	if (!full) return text;
 	

@@ -1,0 +1,13 @@
+# compilacion nativa en macOS
+.DS_Store
+/temp/
+/bin/wxPSeInt
+/bin/pseint
+/bin/psterm
+/bin/psdraw3
+/bin/psdrawE
+/bin/psexport
+/bin/pseval
+/bin/updatem
+/dist/PSeInt.app/
+/dist/*.dmg

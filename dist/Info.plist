@@ -1,21 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
   <dict>
-    <key>CFBundleExecutableFile</key>
-    <string>peint</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>es</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+      <string>es</string>
+    </array>
+    <key>CFBundleExecutable</key>
+    <string>pseint</string>
     <key>CFBundleName</key>
     <string>PSeInt</string>
+    <key>CFBundleDisplayName</key>
+    <string>PSeInt</string>
     <key>CFBundleIdentifier</key>
-    <string>org.zaskar.pseint</string>
+    <string>com.gerameraki.pseint-macos</string>
+    <key>CFBundleVersion</key>
+    <string>0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0</string>
     <key>CFBundleIconFile</key>
     <string>pseint.icns</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyleft 2003-2021 Pablo Novara. Adaptación para macOS Apple Silicon (2026): Gera Meraki. Licencia GPL v2.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSHighResolutionCapable</key>
-    <string>True</string>
+    <true/>
     <key>ATSApplicationFontsPath</key>
     <string>Fonts</string>
   </dict>

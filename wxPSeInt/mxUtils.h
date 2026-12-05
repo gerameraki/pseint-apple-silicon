@@ -25,7 +25,7 @@ public:
 	wxString JoinDirAndFile(wxString dir, wxString file);
 	void AddTool(wxToolBar *toolbar, wxWindowID id, wxString caption, wxString filename, wxString status_text);
 	void AddCheckTool(wxToolBar *toolbar, wxWindowID id, wxString caption, wxString filename, wxString status_text, bool checked);
-	wxButton *AddImgButton(wxSizer *sizer, wxWindow *parent, wxWindowID id, wxString file, wxString text);
+	wxControl *AddImgButton(wxSizer *sizer, wxWindow *parent, wxWindowID id, wxString file, wxString text);
 	wxCheckBox *AddCheckBox (wxBoxSizer *sizer, wxWindow *panel, wxString text, bool value);
 	bool IsTrue(wxString value) const;
 	wxMenuItem *AddCheckToMenu(wxMenu *menu, wxWindowID id,wxString caption, wxString help, bool value);

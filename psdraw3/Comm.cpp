@@ -70,7 +70,7 @@ void CloseComm( ) {
 }
 
 void ReadComm( ) {
-	static char *rec=new char[256]; int cant=256;
+	static char *rec=new char[257]; int cant=256; // +1: mas abajo se escribe rec[cant]=0
 	if (zocket!=ZOCKET_ERROR && zocket_leer(zocket,rec,cant)) {
 		rec[cant]=0; string sr_full=rec;
 		size_t pn=sr_full.find('\n'),lpn=0;

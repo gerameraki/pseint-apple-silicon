@@ -24,6 +24,7 @@ class LineInfo;
 void FocusEntity(LineInfo *li);
 
 void SetModified();
+extern int g_modified_lock; // ver SetModified
 
 
 enum MOUSE_BUTTONS { ZMB_MIDDLE, ZMB_LEFT, ZMB_RIGHT, ZMB_WHEEL_UP, ZMB_WHEEL_DOWN, ZMB_DOWN, ZMB_UP };
@@ -43,6 +44,7 @@ void fix_mouse_coords(int &x, int &y);
 
 class Entity;
 extern Entity *to_set_mouse;
+extern double g_wheel_steps;
 	
 #endif
 

@@ -11,6 +11,10 @@
 #include "string_conversions.h"
 #include "ids.h"
 #include "mxBitmapButton.h"
+#include "mxFlatButton.h"
+#ifdef PSEINT_SF_SYMBOLS
+#	include "osx_icons.h"
+#endif
 
 mxUtils *utils = NULL;
 
@@ -33,6 +37,17 @@ wxString mxUtils::JoinDirAndFile(wxString dir, wxString fil) {
 }
 
 void mxUtils::AddTool(wxToolBar *toolbar, wxWindowID id, wxString caption, wxString filename, wxString status_text) {
+#ifdef PSEINT_SF_SYMBOLS
+	wxBitmapBundle modern = MacToolbarIcon(filename,config->big_icons?32:24);
+	if (modern.IsOk()) {
+		wxString test_dir; // modo de prueba automatizada: volcar el icono para poder revisarlo
+		if (wxGetEnv("PSEINT_AUTOTEST",&test_dir))
+			modern.GetBitmap(wxSize(72,72)).ConvertToImage().SaveFile(DIR_PLUS_FILE(test_dir,"icon-"+filename),wxBITMAP_TYPE_PNG);
+		toolbar->AddTool(id, caption, modern, caption);
+		toolbar->SetToolLongHelp(id,status_text);
+		return;
+	}
+#endif
 	filename = DIR_PLUS_FILE_3(config->images_path,"tools",config->big_icons?"32":"24",filename);
 	if (wxFileName::FileExists(filename)) {
 		toolbar->AddTool(id, caption, wxBitmap(filename,wxBITMAP_TYPE_PNG),caption);
@@ -40,6 +55,15 @@ void mxUtils::AddTool(wxToolBar *toolbar, wxWindowID id, wxString caption, wxStr
 	}
 }
 void mxUtils::AddCheckTool(wxToolBar *toolbar, wxWindowID id, wxString caption, wxString filename, wxString status_text, bool checked) {
+#ifdef PSEINT_SF_SYMBOLS
+	wxBitmapBundle modern = MacToolbarIcon(filename,config->big_icons?32:24);
+	if (modern.IsOk()) {
+		toolbar->AddCheckTool(id, caption, modern, wxNullBitmap, caption);
+		toolbar->SetToolLongHelp(id,status_text);
+		toolbar->ToggleTool(id,checked);
+		return;
+	}
+#endif
 	filename = DIR_PLUS_FILE_3(config->images_path,"tools",config->big_icons?"32":"24",filename);
 	if (wxFileName::FileExists(filename)) {
 		toolbar->AddCheckTool(id, caption, wxBitmap(filename,wxBITMAP_TYPE_PNG), wxBitmap(),caption);
@@ -48,13 +72,24 @@ void mxUtils::AddCheckTool(wxToolBar *toolbar, wxWindowID id, wxString caption, 
 	}
 }
 
-wxButton *mxUtils::AddImgButton(wxSizer *sizer, wxWindow *parent, wxWindowID id, wxString file, wxString text) {
+wxControl *mxUtils::AddImgButton(wxSizer *sizer, wxWindow *parent, wxWindowID id, wxString file, wxString text) {
 	wxString cfile = DIR_PLUS_FILE(config->images_path,file);
-	wxButton *btn;
+	wxControl *btn;
+#ifdef __APPLE__
+	// en macOS los botones apilados sin separacion se funden en un solo bloque gris
+	wxSizerFlags flags = wxSizerFlags().Proportion(1).Expand().Border(wxALL,4);
+#else
+	wxSizerFlags flags = wxSizerFlags().Proportion(1).Expand();
+#endif
+#ifdef __APPLE__
+	// boton propio con respuesta visual al presionarlo (ver mxFlatButton.h)
+	sizer->Add(btn=new mxFlatButton(parent,id,text,wxFileName::FileExists(cfile)?wxBitmap(cfile,wxBITMAP_TYPE_PNG):wxNullBitmap),flags);
+	return btn;
+#endif
 	if (wxFileName::FileExists(cfile))
-		sizer->Add(btn=new mxBitmapButton(parent,id,new wxBitmap(cfile,wxBITMAP_TYPE_PNG),text,wxDefaultSize),wxSizerFlags().Proportion(1).Expand());
+		sizer->Add(btn=new mxBitmapButton(parent,id,new wxBitmap(cfile,wxBITMAP_TYPE_PNG),text,wxDefaultSize),flags);
 	else	
-		sizer->Add(btn=new wxButton(parent,id,text),wxSizerFlags().Proportion(1).Expand());
+		sizer->Add(btn=new wxButton(parent,id,text),flags);
 //	sizer->Add(btn=new wxButton(parent,id,text),wxSizerFlags().Proportion(1).Expand());
 //	if (wxFileName::FileExists(cfile))
 //		btn->SetBitmap(wxBitmap(cfile,wxBITMAP_TYPE_PNG));

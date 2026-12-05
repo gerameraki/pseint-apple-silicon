@@ -1,3 +1,4 @@
+#include "../wxPSeInt/autotest.h"
 #include <iostream>
 #include <cstdlib>
 #include "Application.h"
@@ -11,6 +12,7 @@ IMPLEMENT_APP(mxApplication)
 Package pack;
 
 bool mxApplication::OnInit() {
+	AutoTest::Init("pseval");
 	
 	srand(time(0));
 	_handle_version_query("psEval",false);

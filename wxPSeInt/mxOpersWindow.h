@@ -6,21 +6,21 @@
 using namespace std;
 
 class wxBoxSizer;
-class wxButton;
+class wxControl;
 class wxStaticText;
 
 class mxOpersWindow : public wxScrolledWindow {
 	struct oper_item {
 		wxString code;
-		wxButton *but;
-		oper_item(wxString _code, wxButton *_but):code(_code),but(_but){}
+		wxControl *but;
+		oper_item(wxString _code, wxControl *_but):code(_code),but(_but){}
 	};
 	struct label_item {
 		wxString label;
-		wxButton *but;
+		wxControl *but;
 		bool showing;
 		int from,to;
-		label_item(wxString _label, wxButton *_but):label(_label),but(_but),showing(true){}
+		label_item(wxString _label, wxControl *_but):label(_label),but(_but),showing(true){}
 	};
 	wxBoxSizer *sizer;
 	vector<oper_item> lista;

@@ -139,7 +139,7 @@ void display_cb() {
 	glClearColor(g_colors.back[0],g_colors.back[1],g_colors.back[2],1.f);
 	mouse_cursor = Z_CURSOR_CROSSHAIR;
 	status_color = nullptr;
-	if (g_code.entity_to_del) delete g_code.entity_to_del;
+	if (g_code.entity_to_del) { ++g_modified_lock; delete g_code.entity_to_del; --g_modified_lock; }
 	glClear(GL_COLOR_BUFFER_BIT);
 	
 	if (g_process_selector->IsActive()) { g_process_selector->Draw(); return; }

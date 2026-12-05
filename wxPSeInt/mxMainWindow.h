@@ -75,7 +75,7 @@ private:
 	void CreateDebugControlsPanel();
 	void CreateStatusBar();
 	wxAuiNotebook *notebook = nullptr; 
-	wxButton *button_subproc = nullptr;
+	wxControl *button_subproc = nullptr;
 	
 	mxTestPanel *test_panel = nullptr;
 	

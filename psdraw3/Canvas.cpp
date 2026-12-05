@@ -99,7 +99,15 @@ void Canvas::OnEraseBackground(wxEraseEvent& event) {
 	// no hacer nada, evita flashing en MSW
 }
 
+// Toma el estado de Shift/Alt/Ctrl del propio evento de mouse. Antes solo se seguian con
+// las teclas presionadas/soltadas sobre el canvas: si se soltaba Shift con el foco en otra
+// ventana quedaba "trabado" y cada click duplicaba bloques o iniciaba una seleccion.
+void Canvas::SyncModifiers(wxMouseEvent &event) {
+	modifiers = (event.ShiftDown()?MODIFIER_SHIFT:0) | (event.AltDown()?MODIFIER_ALT:0) | (event.ControlDown()?MODIFIER_CTRL:0);
+}
+
 void Canvas::OnMouseMove(wxMouseEvent& event) {
+	SyncModifiers(event);
 	if (mouse_buttons)
 		motion_cb(event.GetX(),event.GetY());
 	else
@@ -107,6 +115,7 @@ void Canvas::OnMouseMove(wxMouseEvent& event) {
 }
 
 void Canvas::OnMouseMiddleDown(wxMouseEvent& event) {
+	SyncModifiers(event);
 	mouse_buttons|=MOUSE_MIDDLE;
 	mouse_cb(ZMB_MIDDLE,ZMB_DOWN,event.GetX(),event.GetY());
 }
@@ -117,13 +126,25 @@ void Canvas::OnMouseMiddleUp(wxMouseEvent& event) {
 }
 
 void Canvas::OnMouseWheel(wxMouseEvent& event) {
-	if (event.GetWheelRotation()<0)
-		mouse_cb(ZMB_WHEEL_UP,ZMB_DOWN,event.GetX(),event.GetY());
-	else
-		mouse_cb(ZMB_WHEEL_DOWN,ZMB_DOWN,event.GetX(),event.GetY());
+	SyncModifiers(event);
+	// Los trackpads y mouse de Apple mandan muchos eventos chicos (incluso con rotacion 0)
+	// y tambien desplazamiento horizontal: antes cada uno era un 10% de zoom, sin importar
+	// cuanto ni hacia donde. Ahora el zoom es proporcional al desplazamiento vertical.
+	int rot = event.GetWheelRotation();
+	if (rot==0 or event.GetWheelAxis()!=wxMOUSE_WHEEL_VERTICAL) return;
+	int delta = event.GetWheelDelta()>0 ? event.GetWheelDelta() : 120;
+	double steps = double(rot<0?-rot:rot)/delta;
+#ifdef __APPLE__
+	steps *= 0.3; // en macOS la rotacion viene en pixeles de desplazamiento (delta=10)
+#endif
+	if (steps>3) steps = 3;
+	g_wheel_steps = steps;
+	mouse_cb(rot<0?ZMB_WHEEL_UP:ZMB_WHEEL_DOWN,ZMB_DOWN,event.GetX(),event.GetY());
+	g_wheel_steps = 1;
 }
 
 void Canvas::OnMouseRightDown (wxMouseEvent & event) {
+	SyncModifiers(event);
 	mouse_buttons|=MOUSE_RIGHT;
 	mouse_cb(ZMB_RIGHT,ZMB_DOWN,event.GetX(),event.GetY());
 }
@@ -134,6 +155,7 @@ void Canvas::OnMouseRightUp (wxMouseEvent & event) {
 }
 
 void Canvas::OnMouseLeftDown (wxMouseEvent & event) {
+	SyncModifiers(event);
 	mouse_buttons|=MOUSE_LEFT;
 	mouse_cb(ZMB_LEFT,ZMB_DOWN,event.GetX(),event.GetY());
 }
@@ -173,10 +195,17 @@ void Canvas::OnKeyUp (wxKeyEvent & event) {
 
 void Canvas::OnChar (wxKeyEvent & event) {
 	cout << "OnChar::KeyCode " << int(event.GetKeyCode()) << endl;
-	keyboard_cb(event.GetKeyCode());
+	// para letras acentuadas, enie, etc. wxWidgets puede informar solo el caracter unicode
+	// (GetKeyCode da WXK_NONE); los rotulos se guardan en Latin-1, asi que sirve hasta 255
+	int key = event.GetKeyCode();
+	int uni = event.GetUnicodeKey();
+	if ((key==WXK_NONE or key>255) and uni!=WXK_NONE and uni<256) key = uni;
+	if (key==WXK_NONE or key>255) return;
+	keyboard_cb(key);
 }
 
 void Canvas::OnMouseDClick (wxMouseEvent & event) {
+	SyncModifiers(event);
 	mouse_dcb(event.GetX(),event.GetY());
 }
 
@@ -184,3 +213,15 @@ void Canvas::SetModifiers (unsigned int mods) {
 	modifiers = mods;
 }
 
+
+wxImage Canvas::Capture() {
+	SetCurrent(*m_context);
+	double sc = GetContentScaleFactor();
+	int w = GetClientSize().GetWidth()*sc, h = GetClientSize().GetHeight()*sc;
+	display_cb(); glFlush();
+	wxImage img(w,h);
+	glPixelStorei(GL_PACK_ALIGNMENT,1);
+	glReadBuffer(GL_BACK);
+	glReadPixels(0,0,w,h,GL_RGB,GL_UNSIGNED_BYTE,img.GetData());
+	return img.Mirror(false);
+}

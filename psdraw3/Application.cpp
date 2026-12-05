@@ -1,7 +1,9 @@
+#include "../wxPSeInt/autotest.h"
 #include <wx/image.h>
 #include "Application.h"
 #include "GLstuff.h" // poner este depues de Application, sino genera errores de enlazado en un metodo de wxapp por alguna macro de algun #include
 #include "MainWindow.h"
+#include "Canvas.h"
 #include "Version.h"
 #include "Global.h"
 #include "Entity.h"
@@ -26,6 +28,24 @@ struct FixWaylandAndWXGLProblem {
 #endif
 	
 bool mxApplication::OnInit() {
+	AutoTest::Init("psdraw3");
+	AutoTest::GLCapture() = [](){ return g_canvas ? g_canvas->Capture() : wxImage(); };
+	AutoTest::StateDump() = [](){ // estado del editor y lista de entidades con su centro en pantalla
+		wxString s;
+		s << "modified=" << g_state.modified << " edit_on=" << g_state.edit_on << " debugging=" << g_state.debugging
+		  << " panning=" << g_state.panning << " sel_ent=" << g_state.selecting_entities << " sel_zoom=" << g_state.selecting_zoom
+		  << " mouse=" << (g_state.mouse?1:0) << " edit=" << (g_state.edit?1:0) << " mods=" << (g_canvas?(int)g_canvas->GetModifiers():-1)
+		  << " zoom=" << g_view.zoom << " dx=" << g_view.d_dx << " dy=" << g_view.d_dy << " win=" << g_view.win_w << "x" << g_view.win_h
+		  << " ns=" << g_config.nassi_shneiderman << " dark=" << g_config.dark_theme << " colors=" << g_config.shape_colors
+		  << " comments=" << g_config.show_comments << " crop=" << g_config.enable_partial_text << " procs=" << (int)g_code.procesos.size() << "\n";
+		int n = 0;
+		for (Entity::AllIterator it = Entity::AllBegin(); it!=Entity::AllEnd(); ++it, ++n) {
+			s << n << "\ttype=" << (int)it->type << (it->variante?"v":"") << "\tsx=" << int(it->d_fx*g_view.zoom) << "\tsy=" << int(g_view.win_h-(it->d_fy-it->h/2)*g_view.zoom)
+			  << "\tw=" << it->w << "\th=" << it->h << (it.GetPtr()==g_state.edit?"\tEDIT":"") << (it.GetPtr()==g_state.mouse?"\tMOUSE":"")
+			  << "\t'" << wxString::From8BitData(it->label.c_str()) << "'\n";
+		}
+		return s;
+	};
 	_handle_version_query("psDraw3",false);
 	
 	OSDep::AppInit();

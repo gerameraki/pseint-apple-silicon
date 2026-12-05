@@ -290,13 +290,13 @@ void mxSource::SetStyling(bool colour) {
 	
 	const char *CL_REG_BACK  = config->use_dark_theme ? "#333333" : "#FFFFFF" ;
 	const char *CL_REG_FORE  = config->use_dark_theme ? "#FAFAFA" : "#000000" ;
-	const char *CL_DIMM_FORE = config->use_dark_theme ? "#888888" : "#888888" ;
+	const char *CL_DIMM_FORE = config->use_dark_theme ? "#C8C8C8" : "#606060" ; // texto aun sin colorear: debe leerse igual
 	const char *CL_KEYWORD   = config->use_dark_theme ? "#9999FA" : "#000080" ;
 	const char *CL_STRING    = config->use_dark_theme ? "#99FA99" : "#006400" ;
 	const char *CL_NUMBER    = config->use_dark_theme ? "#FAFA99" : "#A0522D" ;
-	const char *CL_COMMENT_1 = config->use_dark_theme ? "#999999" : "#969696" ;
+	const char *CL_COMMENT_1 = config->use_dark_theme ? "#B0B0B0" : "#707070" ;
 	const char *CL_COMMENT_2 = config->use_dark_theme ? "#33FA33" : "#5050FF" ;
-	const char *CL_ALT_FORE  = config->use_dark_theme ? "#999999" : "#969696" ;
+	const char *CL_ALT_FORE  = config->use_dark_theme ? "#A8A8A8" : "#707070" ;
 	const char *CL_ALT_BACK  = config->use_dark_theme ? "#606060" : "#D3D3D3" ;
 	const char *CL_HLG_BACK  = config->use_dark_theme ? "#335050" : "#AACCFF" ;
 	const char *CL_ANOT_FORE = config->use_dark_theme ? "#FA9999" : "#800000" ;
@@ -2336,7 +2336,9 @@ static void FixExtraUnicode_impl(wxString &s, int i0, int iN) {
 		int iM = (i0+iN)/2;
 		FixExtraUnicode_impl(s,i0,iM);
 		FixExtraUnicode_impl(s,iM,iN); 
-			}}
+		
+	}
+}
 
 void mxSource::FixExtraUnicode(wxString &s) {
 	return FixExtraUnicode_impl(s,0,s.Len());
@@ -2504,7 +2506,8 @@ void mxSource::StyleLine(int line) {
 				else if (c==':' || c==';') word_count = 0;
 				while (p<pN and not (EsLetra(c,false) or EsNumero(c,true) or EsEspacio(c) or EsComilla(c) )) {
 					if (c=='/' and prev_c=='/') { --p; break; } // comentario
-					if (nesting==0 and word_count<=1 and (c==']' or c==')')) { ++p; break; } // asignación en arreglos					prev_c = c; c = text[++p];
+					if (nesting==0 and word_count<=1 and (c==']' or c==')')) { ++p; break; } // asignación en arreglos
+					prev_c = c; c = text[++p];
 					if (c=='(' or c=='[') ++nesting; 
 					else if (c==']' or c==')') --nesting;
 				}
@@ -2518,9 +2521,14 @@ void mxSource::OnStyleNeeded (wxStyledTextEvent & event) {
 	// https://wiki.wxwidgets.org/Adding_a_custom_lexer_with_syntax_highlighting_and_folding_to_a_WxStyledTextCtrl
 	/*this is called every time the styler detects a line that needs style, so we style that range.
 	This will save a lot of performance since we only style text when needed instead of parsing the whole file every time.*/
-	size_t line_end = LineFromPosition(GetCurrentPos());
+	// el rango a colorear va desde lo ultimo coloreado hasta la posicion que pide el evento
+	// (antes se usaba la posicion del cursor, y todo lo que quedaba debajo del cursor
+	// -al abrir un archivo, pegar, insertar una estructura- se quedaba en gris)
 	size_t line_start = LineFromPosition(GetEndStyled());
+	size_t line_end = LineFromPosition(event.GetPosition());
+	size_t line_caret = LineFromPosition(GetCurrentPos());
 	if (line_end<line_start) std::swap(line_end,line_start);
+	if (line_caret>line_end) line_end = line_caret;
 	for(size_t line = line_start; line<=line_end; ++line)
 		StyleLine(line);
 //	/*fold level: May need to include the two lines in front because of the fold level these lines have- the line above
@@ -2600,7 +2608,8 @@ void mxSource::ToUnicodeOpers (int line) {
 			} else
 				torep.push(std::make_tuple(vpos[i],vpos[i+1],UOP_AND));
 		}
-		else if (c=='|' and GetStyleAt(vpos[i])==wxSTC_C_OPERATOR) {			if (text[i+1]=='|') {
+		else if (c=='|' and GetStyleAt(vpos[i])==wxSTC_C_OPERATOR) {
+			if (text[i+1]=='|') {
 				torep.push(std::make_tuple(vpos[i],vpos[i+2],UOP_OR)); ++i;
 			} else
 				torep.push(std::make_tuple(vpos[i],vpos[i+1],UOP_OR));

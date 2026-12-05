@@ -2,6 +2,7 @@
 #include <wx/stattext.h>
 #include <wx/button.h>
 #include "mxOpersWindow.h"
+#include "mxFlatButton.h"
 #include "ids.h"
 #include "mxMainWindow.h"
 #include "mxUtils.h"
@@ -77,8 +78,20 @@ mxOpersWindow::mxOpersWindow(wxWindow *parent):wxScrolledWindow(parent,wxID_ANY,
 
 void mxOpersWindow::Add (wxString code, wxString label, wxString name, wxString desc) {
 	if (name.Len()) label<<" ("<<name<<")";
-	wxButton *but=new wxButton(this,mxID_LAST+lista.size(),label,wxDefaultPosition,wxDefaultSize,wxBU_EXACTFIT);
+#ifdef __APPLE__
+	wxControl *but=new mxFlatButton(this,mxID_LAST+lista.size(),label); // con respuesta visual al presionar
+#else
+	wxControl *but=new wxButton(this,mxID_LAST+lista.size(),label,wxDefaultPosition,wxDefaultSize,wxBU_EXACTFIT);
+#endif
+#ifdef __APPLE__
+	// separar los botones: pegados no se distingue donde termina cada uno. Va en un sizer
+	// propio para que, al colapsar la categoria, la separacion se oculte junto con el boton
+	wxBoxSizer *row = new wxBoxSizer(wxHORIZONTAL);
+	row->AddSpacer(20); row->Add(but,wxSizerFlags().Proportion(1)); row->AddSpacer(18); // 18: lugar para la barra de scroll
+	sizer->Add(row,wxSizerFlags().Expand().Border(wxBOTTOM,5));
+#else
 	sizer->Add(but,wxSizerFlags().Border(wxLEFT,20).Expand());
+#endif
 	but->SetToolTip(utils->FixTooltip(desc));
 	lista.push_back(oper_item(code,but));
 }
@@ -118,11 +131,15 @@ void mxOpersWindow::AdjustToProfile ( ) {
 
 void mxOpersWindow::AddCaterory (wxString label) {
 	if (!lista2.empty()) lista2.back().to=lista.size();
+#ifdef __APPLE__
+	label_item i(label,new mxFlatButton(this,mxID_LAST+250+lista2.size(),wxString("[-]  ")+label,wxNullBitmap,true));
+#else
 	label_item i(label,new wxButton(this,mxID_LAST+250+lista2.size(),wxString("[-]  ")+label,wxDefaultPosition,wxDefaultSize,wxNO_BORDER|wxBU_EXACTFIT
 #ifndef __WIN32__
 		|wxBU_LEFT
 #endif
 		));
+#endif
 	i.from=lista.size();
 #ifdef __WIN32__
 	// por alguna razon y contrariamente a lo que dice la documentacion en windows wx 2.8 no toma el wxNO_BORDER ni wxBORDER_NONE

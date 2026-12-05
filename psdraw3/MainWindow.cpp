@@ -12,6 +12,10 @@
 #include "Events.h"
 #include "Comm.h"
 #include <wx/icon.h>
+#include <wx/utils.h>
+#ifdef PSEINT_SF_SYMBOLS
+#	include "../wxPSeInt/osx_icons.h"
+#endif
 
 MainWindow *g_main_window = nullptr;
 
@@ -39,29 +43,50 @@ MainWindow::MainWindow(wxString title):wxFrame(nullptr,wxID_ANY,title,wxDefaultP
 	wxSizer *sizer=new wxBoxSizer(wxVERTICAL);
 	
 	wxToolBar *toolbar = CreateToolBar(wxTB_HORIZONTAL|wxNO_BORDER|wxTB_FLAT,wxID_ANY);
+#ifdef __APPLE__
+	// en macOS la barra de herramientas es nativa (va en la barra de titulo) y su
+	// GetBackgroundColour() devuelve negro/transparente: usar el color de fondo del sistema
+	SetColors(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE),
+			  wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT));
+#else
 	SetColors(toolbar->GetBackgroundColour(),
 			  wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT));
+#endif
 	wxBitmap abmp(g_constants.imgs_path+"tb_sub.png",wxBITMAP_TYPE_PNG);
 	toolbar->SetToolBitmapSize(wxSize(abmp.GetWidth(),abmp.GetHeight()));
-//	toolbar->AddTool(MID_SETTINGS,"",g_constants.imgs_path+"tb_settings.png");
+	// en macOS (ARCH=mac) los iconos se dibujan con SF Symbols (nitidos en Retina) y
+	// cada boton lleva una ayuda emergente; en el resto se usan los PNG de siempre
+	auto add_tool = [&](int id, const char *file, const char *help) {
+#ifdef PSEINT_SF_SYMBOLS
+		wxBitmapBundle bundle = MacToolbarIcon(file,abmp.GetWidth());
+		if (bundle.IsOk()) {
+			if (wxGetEnv("PSEINT_AUTOTEST",nullptr)) { // para poder revisar los iconos generados
+				wxString dir; wxGetEnv("PSEINT_AUTOTEST",&dir);
+				bundle.GetBitmap(wxSize(abmp.GetWidth()*2,abmp.GetHeight()*2)).ConvertToImage().SaveFile(dir+"/icon-"+file,wxBITMAP_TYPE_PNG);
+			}
+			toolbar->AddTool(id,"",bundle,_Z(help)); return;
+		}
+#endif
+		toolbar->AddTool(id,"",wxBitmap(g_constants.imgs_path+file,wxBITMAP_TYPE_PNG),_Z(help));
+	};
 	if (g_lang[LS_ENABLE_USER_FUNCTIONS]) {
-		toolbar->AddTool(MID_SUB  ,"",wxBitmap(g_constants.imgs_path+"tb_sub.png",wxBITMAP_TYPE_PNG));
+		add_tool(MID_SUB,"tb_sub.png","Elegir, crear o eliminar subprocesos");
 		toolbar->AddSeparator();
 	}
-	toolbar->AddTool(MID_RUN  ,"",wxBitmap(g_constants.imgs_path+"tb_run.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_DEBUG,"",wxBitmap(g_constants.imgs_path+"tb_debug.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_EXPORT ,"",wxBitmap(g_constants.imgs_path+"tb_save.png",wxBITMAP_TYPE_PNG));
+	add_tool(MID_RUN,"tb_run.png","Ejecutar");
+	add_tool(MID_DEBUG,"tb_debug.png","Ejecutar paso a paso");
+	add_tool(MID_EXPORT,"tb_save.png","Guardar el diagrama como imagen");
 	toolbar->AddSeparator();
-	toolbar->AddTool(MID_ZOOM ,"",wxBitmap(g_constants.imgs_path+"tb_zoom.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_FULLSCREEN ,"",wxBitmap(g_constants.imgs_path+"tb_fullscreen.png",wxBITMAP_TYPE_PNG));
+	add_tool(MID_ZOOM,"tb_zoom.png","Ajustar el zoom para ver todo el diagrama");
+	add_tool(MID_FULLSCREEN,"tb_fullscreen.png","Pantalla completa");
 	toolbar->AddSeparator();
-	toolbar->AddTool(MID_STYLE ,"",wxBitmap(g_constants.imgs_path+"tb_style.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_COMMENTS ,"",wxBitmap(g_constants.imgs_path+"tb_comments.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_CROPLABEL ,"",wxBitmap(g_constants.imgs_path+"tb_crop.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_COLORS,"",wxBitmap(g_constants.imgs_path+"tb_colors.png",wxBITMAP_TYPE_PNG));
+	add_tool(MID_STYLE,"tb_style.png","Cambiar el tipo de diagrama (cl\341sico o Nassi-Shneiderman)");
+	add_tool(MID_COMMENTS,"tb_comments.png","Mostrar/Ocultar comentarios");
+	add_tool(MID_CROPLABEL,"tb_crop.png","Acortar textos muy largos");
+	add_tool(MID_COLORS,"tb_colors.png","Cambiar tema de colores");
 	toolbar->AddSeparator();
-	toolbar->AddTool(MID_HELP ,"",wxBitmap(g_constants.imgs_path+"tb_help.png",wxBITMAP_TYPE_PNG));
-	toolbar->AddTool(MID_CLOSE,"",wxBitmap(g_constants.imgs_path+"tb_close.png",wxBITMAP_TYPE_PNG));
+	add_tool(MID_HELP,"tb_help.png","Ayuda");
+	add_tool(MID_CLOSE,"tb_close.png","Cerrar el editor");
 	toolbar->Realize();
 	sizer->Add(new Canvas(this),wxSizerFlags().Expand().Proportion(1));
 	SetSizer(sizer);

@@ -27,6 +27,8 @@ all:
 	@echo " "
 	@echo "Para compilar directo (en un sistema para ese mismo sistema), usar:"
 	@echo "   make ARCH=lnx             para compilar todo en GNU/Linux o macOS"
+	@echo "   make ARCH=mac             para compilar todo nativo en macOS (Apple Silicon o Intel)"
+	@echo "                             y luego dist/build-macos-app.sh para generar PSeInt.app"
 	@echo "   mingw32-make ARCH=w32     para compilar todo en Microsoft Windows"
 	@echo " "
 	@echo "Para compilar cruzado (en GNU/Linux, para otro sistema), usar:"

@@ -11,6 +11,9 @@ class ShapesBar {
 	bool m_has_mouse; // indica si el mouse esta sobre la barra de formas
 	int m_current_selection; // indica cual tipo de entidad esta seleccionada (1...n, 0 es ninguna)
 	int shapebar_size_min, shapebar_size_max;
+	int m_flash_selection = 0; // boton recien presionado (para el destello de respuesta)
+	float m_flash = 0; // intensidad del destello: 1 al presionar, decae a 0
+	void DrawModern(); // version con botones tipo tarjeta (macOS)
 public:
 	ShapesBar();
 	void Draw();

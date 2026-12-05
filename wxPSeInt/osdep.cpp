@@ -91,17 +91,50 @@
 
 #ifdef __APPLE__
 
-	// esto es para evitar el problema de no poder hacerle foco a la ventana en Mac sin tener que hacer un application bundle (ver OnInit)
-#	ifdef __WXMAC__
-#		include <ApplicationServices/ApplicationServices.h>
-#	endif
+#	include <wx/app.h>
+#	include <wx/version.h>
+#	include <wx/font.h>
+#	include <wx/filename.h>
+#	include <wx/stdpaths.h>
+#	include <wx/translation.h>
+#	include <ApplicationServices/ApplicationServices.h>
 
 	void OSDep::AppInit() {
-		// esto es para evitar el problema de no poder hacerle foco a la ventana en Mac sin tener que hacer un application bundle
-//		ProcessSerialNumber PSN;
-//		GetCurrentProcess(&PSN);
-//		TransformProcessType(&PSN,kProcessTransformToForegroundApplication); // este es para que pueda recibir el foco
-//		SetFrontProcess( &PSN ); // este es para que no aparezca en segundo plano
+		// La interfaz de PSeInt (iconos, colores de la barra de estado, paneles, etc) esta
+		// pensada para un tema claro. Con wxWidgets>=3.3 la aplicacion sigue el modo oscuro
+		// de macOS y muchos elementos quedan ilegibles, asi que se fuerza la apariencia clara
+		// (el tema oscuro propio del editor se sigue eligiendo desde Configurar).
+#		if wxCHECK_VERSION(3,3,0)
+		if (wxTheApp) wxTheApp->SetAppearance(wxApp::Appearance::Light);
+#		endif
+		// Registrar la tipografia Inconsolata para este proceso. El Info.plist del bundle
+		// (ATSApplicationFontsPath) solo vale para el ejecutable principal; la terminal,
+		// el editor de diagramas, etc. son procesos aparte y sin esto caen en una fuente
+		// proporcional.
+		wxString dir = wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath();
+		// Textos estandar de wxWidgets en castellano (botones Si/No/Cancelar de los mensajes,
+		// menu de la aplicacion, etc.). En macOS esos textos los pone wxWidgets y sin su
+		// catalogo salen en ingles. Solo se cargan traducciones: no se cambia el locale de C
+		// (no afecta como se leen/escriben los numeros).
+		if (!wxTranslations::Get()) {
+			wxFileTranslationsLoader::AddCatalogLookupPathPrefix(dir);
+			wxFileTranslationsLoader::AddCatalogLookupPathPrefix(dir+"/../Resources");
+			wxTranslations *tr = new wxTranslations();
+			tr->SetLanguage(wxLANGUAGE_SPANISH);
+			wxTranslations::Set(tr);
+			tr->AddStdCatalog();
+		}
+		const char *candidates[] = { "/Fonts/", "/../Resources/Fonts/", "/" };
+		for (const char *c : candidates) {
+			wxString f = dir + c + "Inconsolata-Regular.ttf";
+			if (!wxFileName::FileExists(f)) continue;
+			// (wxFont::AddPrivateFont en macOS solo sirve dentro de un bundle, por eso CoreText)
+			CFStringRef path = CFStringCreateWithCString(nullptr,f.utf8_str(),kCFStringEncodingUTF8);
+			CFURLRef url = CFURLCreateWithFileSystemPath(nullptr,path,kCFURLPOSIXPathStyle,false);
+			CTFontManagerRegisterFontsForURL(url,kCTFontManagerScopeProcess,nullptr);
+			CFRelease(url); CFRelease(path);
+			break;
+		}
 	}
 
 	int OSDep::GetDPI() { 

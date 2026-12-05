@@ -68,6 +68,12 @@ Entity::~Entity() {
 	if (this==g_state.edit) UnsetEdit();
 	if (g_code.entity_to_del==this) g_code.entity_to_del = nullptr;
 	if (this==g_state.mouse) UnSetMouse();
+	// si justo se habia hecho click sobre esta entidad, olvidarla: si no, al mover el
+	// mouse se usaba una entidad ya destruida y el editor se cerraba solo
+#ifndef _FOR_EXPORT
+	if (to_set_mouse==this) to_set_mouse = nullptr;
+#endif
+	if (g_state.debug_current==this) g_state.debug_current = nullptr;
 }
 
 void Entity::SetEdit(bool ensure_caret_visibility) {
